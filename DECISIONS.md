@@ -1,0 +1,47 @@
+# Decision Log
+
+Format: decision, reason, what would change it.
+
+## 001. Stateless; discard all data immediately
+
+Reason: reduces privacy risk and simplifies architecture. Revisit if accounts or history become a requirement.
+
+## 002. Job posting by URL, not by scraping job boards
+
+Reason: LinkedIn/Indeed prohibit scraping, block bots and change markup. Fetch one user-supplied URL, clean to text, let the LLM extract the posting. Revisit: Playwright for JS pages after real failures; official board APIs (Greenhouse, Lever, Adzuna) later.
+
+## 003. No per-site scrapers
+
+Reason: does not scale. LLM extraction from cleaned text is site-agnostic.
+
+## 004. Human in the loop
+
+Reason: the user is the final check against inaccuracies. Enforced by design: every suggestion cites its source CV text, and the code verifies quotes exist.
+
+## 005. Provider-agnostic LLM interface
+
+Reason: free tiers change; need to compare providers on data. Failover is a dev stopgap only.
+
+## 006. Free tiers for development with synthetic data only
+
+Reason: retention terms unverified. Revisit after reading current provider terms.
+
+## 007. Reject poor CV extractions
+
+Reason: analysing garbled text produces confident nonsense. MVP accepts DOCX and text-based PDF.
+
+## 008. Working name: FitCheck
+
+Reason: describes the function. Not yet checked for domain, social handles or trademark. Rename is cheap now.
+
+## 009. Python + FastAPI + Pydantic
+
+Reason: async I/O, built-in docs, schema validation for LLM output.
+
+## 010. Pasted job description is an MVP input
+
+Reason: URL fetching will fail on some pages; the fallback keeps the product useful. Replaces the earlier "open question".
+
+## 011. Frontend technology: undecided
+
+Recommendation: server-rendered templates for the MVP, with the API kept separate. Decide before Phase 6.
