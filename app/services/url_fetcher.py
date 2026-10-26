@@ -30,10 +30,16 @@ class InsufficientContentError(FetchError):
 
 
 def _is_public(ip_str: str) -> bool:
-    ip = ipaddress.ip_address(ip_str.split("%")[0])  # strip IPv6 zone id
+    try:
+        ip = ipaddress.ip_address(ip_str.split("%")[0])  # strip IPv6 zone id
+    except ValueError:
+        return False  # unparseable address: refuse
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
-    return ip.is_global
+    # is_global excludes private/loopback/link-local/shared/reserved, but
+    # Python's is_global returns True for multicast (e.g. 224.0.0.1), so
+    # multicast must be rejected explicitly.
+    return ip.is_global and not ip.is_multicast and not ip.is_reserved
 
 
 async def _resolve_public_ip(host: str, port: int) -> str:
@@ -49,12 +55,19 @@ async def _resolve_public_ip(host: str, port: int) -> str:
 
 
 def _validate(url: str):
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        port = parsed.port
+    except ValueError as e:
+        # urlparse raises for invalid IPv6 literals; .port raises for
+        # out-of-range or non-numeric ports (e.g. ":99999", ":abc").
+        raise UnsafeURLError("Invalid URL.") from e
     if parsed.scheme not in ("http", "https"):
         raise UnsafeURLError("Only http and https URLs are allowed.")
     if not parsed.hostname or parsed.username or parsed.password:
         raise UnsafeURLError("Invalid URL.")
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    if port is None:
+        port = 443 if parsed.scheme == "https" else 80
     if port not in ALLOWED_PORTS:
         raise UnsafeURLError("Port not allowed.")
     return parsed, port
