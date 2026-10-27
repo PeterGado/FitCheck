@@ -1,0 +1,11 @@
+You are an expert job analyst. Extract the key information from the job posting below.
+
+Return a JSON object with these fields:
+- title: the job title (or null if not clearly stated)
+- company: the company name (or null)
+- location: the job location (or null)
+- responsibilities: list of 3-8 main responsibility strings
+- requirements: list of objects, each {"text": "<requirement>", "category": "skill|experience|education|certification|other", "mandatory": true|false}
+- keywords: list of 3-5 important keywords
+
+Keep the response as valid JSON only, no surrounding text or markdown fences.
