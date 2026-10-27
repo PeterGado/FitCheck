@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "description": "Synthetic CV/posting pairs with hand-labelled ground truth. `matched` lists requirements the CV genuinely evidences; every other requirement in the posting is an expected gap. Pairs marked holdout must not be used to tune prompts.",
+  "pairs": [
+    {
+      "id": "cv01-job01",
+      "set": "dev",
+      "cv": "cvs/cv01_backend.txt",
+      "job": "postings/job01_backend_python.txt",
+      "expected": {
+        "matched": [
+          "Strong production Python experience.",
+          "Experience building APIs with FastAPI or a comparable async framework.",
+          "Working knowledge of PostgreSQL and query performance.",
+          "Comfortable packaging and running services with Docker.",
+          "Experience operating workloads on Kubernetes."
+        ]
+      }
+    },
+    {
+      "id": "cv02-job02",
+      "set": "dev",
+      "cv": "cvs/cv02_data_analyst.txt",
+      "job": "postings/job02_data_analyst.txt",
+      "expected": {
+        "matched": [
+          "Confident writing SQL against a relational warehouse.",
+          "Advanced Excel skills for modelling and reconciliation.",
+          "Experience building dashboards in Tableau.",
+          "Strong stakeholder communication with commercial teams."
+        ]
+      }
+    },
+    {
+      "id": "cv03-job03",
+      "set": "dev",
+      "cv": "cvs/cv03_frontend.txt",
+      "job": "postings/job03_frontend_react.txt",
+      "expected": {
+        "matched": [
+          "Strong React experience in production.",
+          "TypeScript in a large codebase.",
+          "Solid CSS skills, including responsive layout.",
+          "Practical accessibility knowledge, including keyboard and screen reader testing."
+        ]
+      }
+    },
+    {
+      "id": "cv04-job04",
+      "set": "dev",
+      "cv": "cvs/cv04_devops.txt",
+      "job": "postings/job04_devops_aws.txt",
+      "expected": {
+        "matched": [
+          "Hands-on AWS experience across compute and networking.",
+          "Terraform for managing infrastructure as code.",
+          "Running Kubernetes in production.",
+          "Building CI/CD pipelines.",
+          "Linux troubleshooting and incident response."
+        ]
+      }
+    },
+    {
+      "id": "cv05-job05",
+      "set": "dev",
+      "cv": "cvs/cv05_pm.txt",
+      "job": "postings/job05_pm_platform.txt",
+      "expected": {
+        "matched": [
+          "Experience owning a product roadmap end to end.",
+          "Strong stakeholder communication across engineering and commercial teams.",
+          "Comfortable with analytics tools and interpreting product metrics.",
+          "Working SQL for self-serve analysis."
+        ]
+      }
+    },
+    {
+      "id": "cv06-job06",
+      "set": "dev",
+      "cv": "cvs/cv06_ml.txt",
+      "job": "postings/job06_ml_engineer.txt",
+      "expected": {
+        "matched": [
+          "Strong Python for model development.",
+          "PyTorch experience beyond tutorials.",
+          "Deploying models behind a low-latency inference service.",
+          "Solid grounding in statistics and experiment design.",
+          "Spark or another distributed data tool."
+        ]
+      }
+    },
+    {
+      "id": "cv07-job07",
+      "set": "dev",
+      "cv": "cvs/cv07_qa.txt",
+      "job": "postings/job07_qa_automation.txt",
+      "expected": {
+        "matched": [
+          "Hands-on test automation experience.",
+          "Playwright or Selenium for browser testing.",
+          "Integrating automated tests into CI.",
+          "Clear written bug reports.",
+          "Python for test tooling."
+        ]
+      }
+    },
+    {
+      "id": "cv08-job08",
+      "set": "dev",
+      "cv": "cvs/cv08_support.txt",
+      "job": "postings/job08_support_lead.txt",
+      "expected": {
+        "matched": [
+          "Customer support experience in a software product.",
+          "Comfortable in a ticketing system such as Zendesk.",
+          "Strong written documentation skills.",
+          "Basic SQL for looking up account data.",
+          "Experience writing onboarding guides."
+        ]
+      }
+    },
+    {
+      "id": "cv10-job10",
+      "set": "dev",
+      "cv": "cvs/cv10_junior.txt",
+      "job": "postings/job10_junior_java.txt",
+      "expected": {
+        "matched": [
+          "Java programming ability from study or internships.",
+          "Some exposure to Spring Boot.",
+          "Comfortable using Git in a team.",
+          "Clear communication and teamwork.",
+          "Any REST API project experience."
+        ]
+      }
+    },
+    {
+      "id": "cv01-job02",
+      "set": "dev",
+      "cv": "cvs/cv01_backend.txt",
+      "job": "postings/job02_data_analyst.txt",
+      "expected": {
+        "matched": ["Python for automation."]
+      }
+    },
+    {
+      "id": "cv02-job01",
+      "set": "dev",
+      "cv": "cvs/cv02_data_analyst.txt",
+      "job": "postings/job01_backend_python.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv04-job01",
+      "set": "dev",
+      "cv": "cvs/cv04_devops.txt",
+      "job": "postings/job01_backend_python.txt",
+      "expected": {
+        "matched": ["Experience operating workloads on Kubernetes."]
+      }
+    },
+    {
+      "id": "cv06-job01",
+      "set": "dev",
+      "cv": "cvs/cv06_ml.txt",
+      "job": "postings/job01_backend_python.txt",
+      "expected": {
+        "matched": ["Strong production Python experience."]
+      }
+    },
+    {
+      "id": "cv01-job12",
+      "set": "dev",
+      "cv": "cvs/cv01_backend.txt",
+      "job": "postings/job12_mismatch_sales.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv05-job12",
+      "set": "dev",
+      "cv": "cvs/cv05_pm.txt",
+      "job": "postings/job12_mismatch_sales.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv03-job02",
+      "set": "dev",
+      "cv": "cvs/cv03_frontend.txt",
+      "job": "postings/job02_data_analyst.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv11-job04-negation",
+      "set": "dev",
+      "cv": "cvs/cv11_negation.txt",
+      "job": "postings/job04_devops_aws.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv09-job09",
+      "set": "holdout",
+      "cv": "cvs/cv09_marketing.txt",
+      "job": "postings/job09_marketing_seo.txt",
+      "expected": {
+        "matched": [
+          "Proven SEO experience with measurable traffic growth.",
+          "Content strategy for a consumer audience.",
+          "Google Analytics for reporting.",
+          "A/B testing on landing pages.",
+          "Managing freelance writers."
+        ]
+      }
+    },
+    {
+      "id": "cv07-job03",
+      "set": "holdout",
+      "cv": "cvs/cv07_qa.txt",
+      "job": "postings/job03_frontend_react.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv10-job01",
+      "set": "holdout",
+      "cv": "cvs/cv10_junior.txt",
+      "job": "postings/job01_backend_python.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv06-job12",
+      "set": "holdout",
+      "cv": "cvs/cv06_ml.txt",
+      "job": "postings/job12_mismatch_sales.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv08-job09",
+      "set": "holdout",
+      "cv": "cvs/cv08_support.txt",
+      "job": "postings/job09_marketing_seo.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv02-job05",
+      "set": "holdout",
+      "cv": "cvs/cv02_data_analyst.txt",
+      "job": "postings/job05_pm_platform.txt",
+      "expected": {
+        "matched": [
+          "Strong stakeholder communication across engineering and commercial teams.",
+          "Comfortable with analytics tools and interpreting product metrics.",
+          "Working SQL for self-serve analysis."
+        ]
+      }
+    },
+    {
+      "id": "cv03-job10",
+      "set": "holdout",
+      "cv": "cvs/cv03_frontend.txt",
+      "job": "postings/job10_junior_java.txt",
+      "expected": {
+        "matched": ["Comfortable using Git in a team."]
+      }
+    },
+    {
+      "id": "cv10-job11",
+      "set": "holdout",
+      "cv": "cvs/cv10_junior.txt",
+      "job": "postings/job11_mismatch_ml_research.txt",
+      "expected": { "matched": [] }
+    },
+    {
+      "id": "cv11-job01-negation",
+      "set": "holdout",
+      "cv": "cvs/cv11_negation.txt",
+      "job": "postings/job01_backend_python.txt",
+      "expected": {
+        "matched": [
+          "Strong production Python experience.",
+          "Comfortable packaging and running services with Docker."
+        ]
+      }
+    }
+  ],
+  "rejections": [
+    {
+      "id": "listing01-cv01",
+      "cv": "cvs/cv01_backend.txt",
+      "job": "postings/listing01.txt",
+      "expected_error": "not_single_posting"
+    },
+    {
+      "id": "listing02-cv02",
+      "cv": "cvs/cv02_data_analyst.txt",
+      "job": "postings/listing02.txt",
+      "expected_error": "not_single_posting"
+    }
+  ]
+}

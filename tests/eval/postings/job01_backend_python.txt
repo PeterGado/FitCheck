@@ -1,0 +1,19 @@
+Backend Engineer
+Northgate Payments, London (hybrid)
+
+We are hiring a backend engineer to work on our payments API.
+
+Responsibilities
+Design and ship HTTP APIs used by merchant integrations.
+Own service reliability, including on-call for critical paths.
+Review code and mentor two junior engineers.
+
+Requirements
+Strong production Python experience.
+Experience building APIs with FastAPI or a comparable async framework.
+Working knowledge of PostgreSQL and query performance.
+Comfortable packaging and running services with Docker.
+Experience operating workloads on Kubernetes.
+
+Nice to have
+Payments or fintech background.

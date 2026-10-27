@@ -1,0 +1,15 @@
+Alex Mercer
+Backend Engineer
+
+Experience
+Backend Engineer, Northwind Systems (2021-2026). Built and maintained Python
+services handling 2 million requests per day. Migrated a monolith to FastAPI
+with PostgreSQL, cutting p95 latency from 800ms to 220ms. Containerised
+services with Docker and ran them on a small Kubernetes cluster.
+Junior Developer, Bluebird Labs (2019-2021). Wrote internal tooling in Python.
+
+Education
+BSc Computer Science, University of Leeds, 2019.
+
+Skills
+Python, FastAPI, PostgreSQL, Redis, Docker, Kubernetes, Git, pytest

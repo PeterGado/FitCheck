@@ -1,0 +1,14 @@
+Dana Whitfield
+Product Manager
+
+Experience
+Product Manager, Tally Health (2020-2026). Owned a product roadmap for a
+booking platform with 400k monthly users. Ran 30+ user interviews, wrote specs,
+and prioritised with engineering each quarter. Used SQL and Amplitude to
+measure activation. Presented to the board and coordinated six teams.
+
+Education
+MBA, Warwick Business School, 2019.
+
+Skills
+product roadmap, user research, stakeholder communication, SQL, analytics

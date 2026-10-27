@@ -7,6 +7,7 @@ from app.services.llm_client import (
     GoogleGenAIClient,
     LLMError,
     _extract_json,
+    is_retryable,
 )
 
 
@@ -19,6 +20,7 @@ class ScriptedClient(GoogleGenAIClient):
 
     def __init__(self, *outputs: object, **kwargs):
         kwargs.setdefault("api_key", "test-key")
+        kwargs.setdefault("backoff", 0.0)
         super().__init__(**kwargs)
         self.outputs = list(outputs)
         self.calls = 0
@@ -111,6 +113,44 @@ async def test_generate_times_out():
     client = SlowClient(timeout=0.01, max_retries=0)
     with pytest.raises(LLMError):
         await client.generate("system", "user", Answer)
+
+
+class ProviderError(Exception):
+    def __init__(self, code: int):
+        super().__init__(f"status {code}")
+        self.code = code
+
+
+def test_backoff_grows_and_caps():
+    client = GoogleGenAIClient(api_key="test-key", backoff=1.0)
+    assert client._delay(0) == 1.0
+    assert client._delay(1) == 2.0
+    assert client._delay(10) == 8.0
+
+
+def test_is_retryable_classifies_status_codes():
+    assert is_retryable(ProviderError(429))
+    assert is_retryable(ProviderError(503))
+    assert not is_retryable(ProviderError(401))
+    assert not is_retryable(ProviderError(404))
+    # Unknown shapes are retried, so library hiccups still get another chance.
+    assert is_retryable(RuntimeError("boom"))
+
+
+@pytest.mark.asyncio
+async def test_permanent_error_is_not_retried():
+    client = ScriptedClient(ProviderError(404), '{"value": 1}')
+    with pytest.raises(LLMError):
+        await client.generate("system", "user", Answer)
+    assert client.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_retryable_error_is_retried():
+    client = ScriptedClient(ProviderError(503), '{"value": 2}')
+    result = await client.generate("system", "user", Answer)
+    assert result.value == 2
+    assert client.calls == 2
 
 
 @pytest.mark.asyncio

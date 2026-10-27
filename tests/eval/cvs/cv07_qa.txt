@@ -1,0 +1,14 @@
+Noor Haddad
+QA Automation Engineer
+
+Experience
+QA Engineer, Stride Software (2021-2026). Built test automation suites in
+Playwright and Selenium covering checkout and login flows. Added them to CI so
+every pull request ran 900 tests in 11 minutes. Wrote bug reports and triaged
+releases with developers.
+
+Education
+BSc Information Systems, University of Birmingham, 2020.
+
+Skills
+test automation, Playwright, Selenium, CI, Python, bug triage

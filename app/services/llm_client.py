@@ -26,12 +26,31 @@ ModelT = TypeVar("ModelT", bound=BaseModel)
 DEFAULT_TIMEOUT = 30.0
 # Extra attempts after the first failure (so at most 3 calls total).
 DEFAULT_RETRIES = 2
+# Base delay for exponential backoff between retryable attempts.
+DEFAULT_BACKOFF = 1.0
+MAX_BACKOFF = 8.0
 
 _FENCE_RE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.MULTILINE)
 
 
 class LLMError(Exception):
     """Raised when the LLM fails to produce valid structured output."""
+
+
+RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
+
+
+def is_retryable(exc: Exception) -> bool:
+    """Whether retrying could plausibly succeed.
+
+    Provider errors carry an HTTP status in `.code`; a 404 for a retired model
+    or a 401 for a bad key is permanent. Unknown errors are treated as
+    retryable so transient library failures still get another chance.
+    """
+    status = getattr(exc, "code", None)
+    if isinstance(status, int):
+        return status in RETRYABLE_STATUS
+    return True
 
 
 class LLMClient(Protocol):
@@ -93,11 +112,13 @@ class GoogleGenAIClient:
         api_key: str | None = None,
         timeout: float = DEFAULT_TIMEOUT,
         max_retries: int = DEFAULT_RETRIES,
+        backoff: float = DEFAULT_BACKOFF,
     ):
         self.model = model or settings.LLM_MODEL
         self.api_key = api_key or settings.LLM_API_KEY
         self.timeout = timeout
         self.max_retries = max_retries
+        self.backoff = backoff
         self._client: genai.Client | None = None
 
     @property
@@ -143,6 +164,15 @@ class GoogleGenAIClient:
                     "LLM timeout attempt=%s model=%s", attempt + 1, self.model
                 )
             except Exception as exc:  # provider/SDK errors
+                if not is_retryable(exc):
+                    # Permanent failures (bad model id, auth, bad request) will
+                    # fail identically next time; retrying only burns quota.
+                    logger.error(
+                        "LLM call failed permanently model=%s error=%s",
+                        self.model,
+                        exc,
+                    )
+                    raise LLMError(f"LLM call failed: {exc}") from exc
                 last_error = exc
                 logger.warning(
                     "LLM call failed attempt=%s model=%s error=%s",
@@ -151,9 +181,20 @@ class GoogleGenAIClient:
                     exc,
                 )
 
+            if attempt < self.max_retries:
+                # Rate limits and overloaded models clear in seconds; retrying
+                # immediately just spends the remaining attempts on the same 429.
+                delay = self._delay(attempt)
+                logger.info("retrying model=%s in %.1fs", self.model, delay)
+                await asyncio.sleep(delay)
+
         raise LLMError(
             f"LLM generation failed after {1 + self.max_retries} attempts: {last_error}"
         ) from last_error
+
+    def _delay(self, attempt: int) -> float:
+        """Exponential backoff for the next attempt."""
+        return min(self.backoff * (2**attempt), MAX_BACKOFF)
 
     async def _call(self, system: str, user: str, schema: type[ModelT]) -> str:
         """One provider call; returns raw response text."""

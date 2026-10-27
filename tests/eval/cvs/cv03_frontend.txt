@@ -1,0 +1,14 @@
+Sam Okafor
+Frontend Engineer
+
+Experience
+Frontend Engineer, Pixelworks (2022-2026). Built a design system in React and
+TypeScript used across 14 product screens. Improved keyboard navigation and
+screen reader support, taking the audit score from 62 to 96. Wrote CSS with
+tokens and responsive layouts for mobile breakpoints.
+
+Education
+BSc Software Engineering, University of Bristol, 2021.
+
+Skills
+React, TypeScript, CSS, accessibility, design systems, Git

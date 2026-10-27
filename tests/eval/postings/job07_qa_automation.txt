@@ -1,0 +1,18 @@
+QA Automation Engineer
+Bridgeport Systems, Leeds (hybrid)
+
+Our release cadence depends on trustworthy automated tests.
+
+Responsibilities
+Own end-to-end test coverage for the web application.
+Keep the suite fast and stable in CI.
+Report and triage defects with developers.
+
+Requirements
+Hands-on test automation experience.
+Playwright or Selenium for browser testing.
+Integrating automated tests into CI.
+Clear written bug reports.
+
+Nice to have
+Python for test tooling.

@@ -45,3 +45,7 @@ Reason: URL fetching will fail on some pages; the fallback keeps the product use
 ## 011. Frontend technology: undecided
 
 Recommendation: server-rendered templates for the MVP, with the API kept separate. Decide before Phase 6.
+
+## 012. Default LLM model: gemini-flash-lite-latest (provisional)
+
+Reason: the only model with a complete 26-pair evaluation run (match F1 0.97, gap F1 0.98, p95 19.6 s, zero delivered fabrications). gemini-3.5-flash looked better on the 4 pairs it completed but ran at 29 s mean latency and could not be measured fully on a free tier. Revisit when billing or quota allows a full comparison; recorded in EVALUATION.md.

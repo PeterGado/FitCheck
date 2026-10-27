@@ -1,0 +1,18 @@
+Product Manager, Platform
+Tessellate, London (hybrid)
+
+Own the internal platform used by 200 engineers.
+
+Responsibilities
+Set and communicate a product roadmap each quarter.
+Run discovery with internal teams and customers.
+Define success metrics and report on them.
+
+Requirements
+Experience owning a product roadmap end to end.
+Strong stakeholder communication across engineering and commercial teams.
+Comfortable with analytics tools and interpreting product metrics.
+Working SQL for self-serve analysis.
+
+Nice to have
+Platform or developer tooling background.

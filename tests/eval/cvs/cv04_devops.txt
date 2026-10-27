@@ -1,0 +1,14 @@
+Jordan Blake
+Platform Engineer
+
+Experience
+Platform Engineer, Fintrail (2021-2026). Managed AWS accounts for six teams,
+wrote Terraform modules for VPC and RDS provisioning, and ran Kubernetes
+clusters in three regions. Built CI/CD pipelines in GitHub Actions that cut
+deploy time from 40 minutes to 6.
+
+Education
+BEng Electronic Engineering, University of Sheffield, 2020.
+
+Skills
+AWS, Terraform, Kubernetes, CI/CD, Linux, monitoring, incident response

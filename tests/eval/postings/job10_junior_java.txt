@@ -1,0 +1,18 @@
+Junior Java Developer
+Civic Tech Lab, Southampton (onsite)
+
+Build internal services for local government.
+
+Responsibilities
+Develop small services under senior review.
+Write and maintain unit tests.
+Participate in code review and team demos.
+
+Requirements
+Java programming ability from study or internships.
+Some exposure to Spring Boot.
+Comfortable using Git in a team.
+Clear communication and teamwork.
+
+Nice to have
+Any REST API project experience.

@@ -1,0 +1,18 @@
+Machine Learning Engineer
+Signalcraft, Remote
+
+Build and ship models that rank content for 5 million users.
+
+Responsibilities
+Train and evaluate ranking and recommendation models.
+Take models from notebook to production service.
+Design offline and online evaluation.
+
+Requirements
+Strong Python for model development.
+PyTorch experience beyond tutorials.
+Deploying models behind a low-latency inference service.
+Solid grounding in statistics and experiment design.
+
+Nice to have
+Spark or another distributed data tool.

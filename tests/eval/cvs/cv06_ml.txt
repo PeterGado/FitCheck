@@ -1,0 +1,14 @@
+Ibrahim Solis
+Machine Learning Engineer
+
+Experience
+ML Engineer, Cartograph (2021-2026). Trained ranking models in PyTorch and
+shipped them behind a Python inference service. Built feature pipelines with
+Spark and evaluated models with offline metrics plus online A/B tests.
+Ran statistical analysis of experiment results for the growth team.
+
+Education
+MSc Artificial Intelligence, University of Edinburgh, 2021.
+
+Skills
+Python, PyTorch, Spark, statistics, model deployment, A/B testing

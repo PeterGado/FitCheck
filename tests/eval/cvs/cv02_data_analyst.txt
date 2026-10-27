@@ -1,0 +1,14 @@
+Priya Nair
+Data Analyst
+
+Experience
+Data Analyst, Retail Group (2022-2026). Wrote SQL queries against a 40-table
+warehouse to build weekly sales reporting. Automated Excel dashboards used by
+the commercial team. Presented findings to non-technical stakeholders every
+month and built Tableau dashboards for regional managers.
+
+Education
+BSc Economics, University of Manchester, 2022.
+
+Skills
+SQL, Excel, Tableau, data cleaning, stakeholder communication, reporting

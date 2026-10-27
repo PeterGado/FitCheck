@@ -1,0 +1,14 @@
+Grace Lindqvist
+Customer Support Specialist
+
+Experience
+Support Specialist, Fern Software (2022-2026). Handled 60 tickets a day in
+Zendesk for a B2B SaaS product. Wrote and maintained help centre documentation
+and onboarding guides. Ran basic SQL queries to check customer account data.
+Escalated defects to engineering with reproductions.
+
+Education
+BA Communications, University of Glasgow, 2022.
+
+Skills
+customer support, Zendesk, documentation, SQL, troubleshooting

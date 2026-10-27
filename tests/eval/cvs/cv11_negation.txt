@@ -1,0 +1,14 @@
+Chris Ramos
+Data Engineer
+
+Experience
+Data Engineer, Halcyon Data (2022-2026). Built batch pipelines in Python and SQL
+on Airflow. Worked alongside the platform team but did not operate Kubernetes in
+production myself; I only used Docker locally for development. Have never owned
+an AWS account or written Terraform.
+
+Education
+BSc Computer Science, University of Kent, 2022.
+
+Skills
+Python, SQL, Airflow, Docker

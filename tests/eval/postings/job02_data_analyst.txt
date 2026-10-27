@@ -1,0 +1,18 @@
+Data Analyst
+Harbour Retail, Manchester (onsite 3 days)
+
+Join the commercial analytics team supporting category managers.
+
+Responsibilities
+Build recurring sales and margin reporting.
+Answer ad hoc questions from buyers with clear analysis.
+Present findings to non-technical stakeholders each month.
+
+Requirements
+Confident writing SQL against a relational warehouse.
+Advanced Excel skills for modelling and reconciliation.
+Experience building dashboards in Tableau.
+Strong stakeholder communication with commercial teams.
+
+Nice to have
+Python for automation.

@@ -1,0 +1,19 @@
+Platform Engineer
+Kestrel Cloud, Remote
+
+Own the infrastructure behind a multi-tenant SaaS platform.
+
+Responsibilities
+Manage AWS accounts and guardrails for product teams.
+Automate provisioning with infrastructure as code.
+Improve deployment speed and reliability.
+
+Requirements
+Hands-on AWS experience across compute and networking.
+Terraform for managing infrastructure as code.
+Running Kubernetes in production.
+Building CI/CD pipelines.
+Linux troubleshooting and incident response.
+
+Nice to have
+Cost optimisation experience.

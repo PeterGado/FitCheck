@@ -6,8 +6,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="FITCHECK_")
 
     # LLM configuration
-    LLM_PROVIDER: str = Field(default="openai", description="LLM provider name")
-    LLM_MODEL: str = Field(default="gpt-4o-mini", description="LLM model name")
+    LLM_PROVIDER: str = Field(default="google", description="LLM provider name")
+    LLM_MODEL: str = Field(
+        default="gemini-flash-lite-latest",
+        description="LLM model name; see EVALUATION.md for the measured trade-off",
+    )
     LLM_API_KEY: str | None = Field(default=None, description="LLM API key")
 
     # Input limits

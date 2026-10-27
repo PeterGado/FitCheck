@@ -1,0 +1,18 @@
+Frontend Engineer
+Lumen Studio, Remote (UK)
+
+We build accessible data products for public sector clients.
+
+Responsibilities
+Build interfaces in React from design files.
+Maintain our shared design system.
+Work with an accessibility specialist on WCAG compliance.
+
+Requirements
+Strong React experience in production.
+TypeScript in a large codebase.
+Solid CSS skills, including responsive layout.
+Practical accessibility knowledge, including keyboard and screen reader testing.
+
+Nice to have
+Storybook and visual regression testing.

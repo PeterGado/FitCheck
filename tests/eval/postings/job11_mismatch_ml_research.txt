@@ -1,0 +1,18 @@
+Research Scientist, Deep Learning
+Halcyon Labs, Cambridge
+
+Publish novel work on large-scale representation learning.
+
+Responsibilities
+Lead research projects and publish at top venues.
+Design and run large distributed training experiments.
+Collaborate with academic partners.
+
+Requirements
+PhD in machine learning or a closely related field.
+Publication record in deep learning venues.
+Experience with distributed training at scale.
+Strong theoretical background in optimisation.
+
+Nice to have
+Open-source research contributions.

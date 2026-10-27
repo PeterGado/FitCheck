@@ -1,0 +1,14 @@
+Tom Achebe
+Graduate Software Developer
+
+Experience
+Intern Developer, Civic Tech Lab (summer 2025). Built a Java Spring Boot
+service for booking meeting rooms. Worked in a team of four using Git, code
+review and weekly demos. Wrote unit tests and fixed 40 reported bugs.
+Course project: inventory tracker in Java with a small REST API.
+
+Education
+BSc Computer Science, University of Southampton, 2026.
+
+Skills
+Java, Spring Boot, Git, unit testing, teamwork
