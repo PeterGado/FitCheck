@@ -67,6 +67,10 @@ Reason: an open endpoint that fetches URLs and spends money will be abused.
   turns into latency instead of multiplying spend.
 * **Logs.** The 500 path logs the exception type and frame locations, not the
   message or source line: a library error can quote the CV.
+* **Provider and validation errors.** Logged by type and status only, and the
+  502 body is a fixed sentence. A provider 400 can echo the prompt, and a
+  Pydantic validation error quotes the value it rejected, which is model output
+  quoting the CV. Verified against a real 400: `error=ClientError(status=400)`.
 
 What would change it: a shared limiter store (Redis) once more than one process
 runs; per-user quotas once accounts exist.

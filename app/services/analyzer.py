@@ -28,6 +28,11 @@ PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 MAX_PROMPT_CV_CHARS = 5_000
 MAX_PROMPT_JOB_CHARS = 8_000
 
+# Fixed text for provider failures. Their own messages can quote the prompt or
+# the model's output (which quotes the CV), so they never reach the client.
+ANALYSIS_FAILED_MESSAGE = "The analysis could not be completed."
+ANALYSIS_FAILED_HINT = "Try again in a moment."
+
 
 # ─── Errors ───────────────────────────────────────────────────────────────────
 
@@ -151,7 +156,9 @@ async def run_analysis(
             JobPosting,
         )
     except LLMError as exc:
-        raise AnalysisError("analysis_failed", str(exc)) from exc
+        raise AnalysisError(
+            "analysis_failed", ANALYSIS_FAILED_MESSAGE, hint=ANALYSIS_FAILED_HINT
+        ) from exc
 
     if posting.page_type is not PageType.single_posting:
         raise AnalysisError(
@@ -168,7 +175,9 @@ async def run_analysis(
             Analysis,
         )
     except LLMError as exc:
-        raise AnalysisError("analysis_failed", str(exc)) from exc
+        raise AnalysisError(
+            "analysis_failed", ANALYSIS_FAILED_MESSAGE, hint=ANALYSIS_FAILED_HINT
+        ) from exc
 
     # 5. Verify and filter
     _verify(analysis, cv_text, job_text, posting)

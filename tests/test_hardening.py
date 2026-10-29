@@ -17,7 +17,7 @@ from app.config import settings
 from app.main import app
 from app.schemas.analysis import Analysis
 from app.schemas.job import JobPosting, JobRequirement, PageType
-from app.services.llm_client import GoogleGenAIClient
+from app.services.llm_client import GoogleGenAIClient, LLMError
 
 GOOD_CV = Path("tests/fixtures/good_cv.docx").read_bytes()
 
@@ -260,3 +260,32 @@ async def test_unexpected_error_logs_type_and_traceback_but_not_content(
     # Still diagnosable: the failure type and frames survive.
     assert "error_type=RuntimeError" in caplog.text
     assert "boom" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_provider_error_text_never_reaches_the_client(monkeypatch, caplog):
+    class EchoingProvider:
+        async def generate(self, system: str, user: str, schema: type):
+            # What a real provider 400 can look like: it quotes the request.
+            raise LLMError("400 INVALID_ARGUMENT: contents: MY SECRET CV TEXT")
+
+    monkeypatch.setattr(
+        "app.services.analyzer.get_default_client", lambda: EchoingProvider()
+    )
+
+    with caplog.at_level(logging.INFO, logger="app"):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post(
+                "/analyze",
+                files={"cv": ("good_cv.docx", GOOD_CV)},
+                data={"job_text": JOB_TEXT},
+            )
+
+    assert response.status_code == 502
+    payload = response.json()
+    assert payload["code"] == "analysis_failed"
+    assert payload["message"] == "The analysis could not be completed."
+    assert payload["hint"]
+    assert "MY SECRET" not in response.text
+    assert "MY SECRET" not in caplog.text

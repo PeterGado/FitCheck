@@ -40,6 +40,19 @@ class LLMError(Exception):
 RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
 
 
+def describe_error(exc: BaseException) -> str:
+    """Type and HTTP status, never the text.
+
+    Exception messages must not be logged or returned: provider errors can
+    echo the prompt, and Pydantic validation errors quote the offending value
+    (`input_value=...`), which is model output quoting the CV. Type plus status
+    is enough to diagnose a failure from the logs alone.
+    """
+    status = getattr(exc, "code", None)
+    name = type(exc).__name__
+    return f"{name}(status={status})" if isinstance(status, int) else name
+
+
 def is_retryable(exc: Exception) -> bool:
     """Whether retrying could plausibly succeed.
 
@@ -164,7 +177,7 @@ class GoogleGenAIClient:
                     "LLM output invalid attempt=%s model=%s error=%s",
                     attempt + 1,
                     self.model,
-                    exc,
+                    describe_error(exc),
                 )
             except TimeoutError as exc:
                 last_error = exc
@@ -178,15 +191,17 @@ class GoogleGenAIClient:
                     logger.error(
                         "LLM call failed permanently model=%s error=%s",
                         self.model,
-                        exc,
+                        describe_error(exc),
                     )
-                    raise LLMError(f"LLM call failed: {exc}") from exc
+                    raise LLMError(
+                        "The model provider rejected the request."
+                    ) from exc
                 last_error = exc
                 logger.warning(
                     "LLM call failed attempt=%s model=%s error=%s",
                     attempt + 1,
                     self.model,
-                    exc,
+                    describe_error(exc),
                 )
 
             if attempt < self.max_retries:
@@ -197,7 +212,8 @@ class GoogleGenAIClient:
                 await asyncio.sleep(delay)
 
         raise LLMError(
-            f"LLM generation failed after {1 + self.max_retries} attempts: {last_error}"
+            "The model did not return a usable answer after "
+            f"{1 + self.max_retries} attempts."
         ) from last_error
 
     def _delay(self, attempt: int) -> float:

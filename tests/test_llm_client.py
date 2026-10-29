@@ -1,5 +1,7 @@
 """Tests for app.services.llm_client (no network calls)."""
 
+import logging
+
 import pytest
 from pydantic import BaseModel
 
@@ -119,6 +121,43 @@ class ProviderError(Exception):
     def __init__(self, code: int):
         super().__init__(f"status {code}")
         self.code = code
+
+
+# ─── Errors carry a type, not the text ──────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_provider_error_text_is_neither_logged_nor_returned(caplog):
+    class EchoClient(GoogleGenAIClient):
+        async def _call(self, system: str, user: str, schema: type) -> str:
+            raise RuntimeError("prompt was MY SECRET CV TEXT")
+
+    client = EchoClient(api_key="test-key", max_retries=0, backoff=0.0)
+
+    with caplog.at_level(logging.WARNING, logger="app"):
+        with pytest.raises(LLMError) as excinfo:
+            await client.generate("system", "user", Answer)
+
+    assert "MY SECRET" not in str(excinfo.value)
+    assert "MY SECRET" not in caplog.text
+    assert "RuntimeError" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_invalid_output_does_not_log_the_model_text(caplog):
+    class WrongTypeClient(GoogleGenAIClient):
+        async def _call(self, system: str, user: str, schema: type) -> str:
+            # Right JSON, wrong type: Pydantic quotes the value back.
+            return '{"value": "MY SECRET CV TEXT"}'
+
+    client = WrongTypeClient(api_key="test-key", max_retries=0, backoff=0.0)
+
+    with caplog.at_level(logging.WARNING, logger="app"):
+        with pytest.raises(LLMError):
+            await client.generate("system", "user", Answer)
+
+    assert "MY SECRET" not in caplog.text
+    assert "ValidationError" in caplog.text
 
 
 def test_backoff_grows_and_caps():
