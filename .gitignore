@@ -1,5 +1,7 @@
 .env
+.venv
 .ruff_cache
-app/__pycache__
-__pycache__
+.pytest_cache
+__pycache__/
+*.pyc
 eval-results/

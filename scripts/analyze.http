@@ -1,0 +1,60 @@
+### FitCheck manual calls (VS Code REST Client, or the IntelliJ HTTP client)
+### Start the server first:
+###   uvicorn app.main:app --reload
+### Then click "Send Request" above any block below.
+
+@host = http://127.0.0.1:8000
+
+### Health
+GET {{host}}/health
+
+### Analyse using a pasted job description
+### Put a synthetic CV at scripts/cv.docx and a posting at scripts/job.txt first
+### (never a real CV while you are on a free tier: see DECISIONS.md 006).
+POST {{host}}/analyze
+Content-Type: multipart/form-data; boundary=FitCheckBoundary
+
+--FitCheckBoundary
+Content-Disposition: form-data; name="cv"; filename="cv.docx"
+Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+
+< ./cv.docx
+--FitCheckBoundary
+Content-Disposition: form-data; name="job_text"
+
+< ./job.txt
+--FitCheckBoundary--
+
+### Analyse using a job posting URL
+POST {{host}}/analyze
+Content-Type: multipart/form-data; boundary=FitCheckBoundary
+
+--FitCheckBoundary
+Content-Disposition: form-data; name="cv"; filename="cv.docx"
+Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+
+< ./cv.docx
+--FitCheckBoundary
+Content-Disposition: form-data; name="job_url"
+
+https://example.com/careers/data-analyst
+--FitCheckBoundary--
+
+### Error shape check: both inputs at once -> 422 invalid_input
+POST {{host}}/analyze
+Content-Type: multipart/form-data; boundary=FitCheckBoundary
+
+--FitCheckBoundary
+Content-Disposition: form-data; name="cv"; filename="cv.docx"
+Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+
+< ./cv.docx
+--FitCheckBoundary
+Content-Disposition: form-data; name="job_url"
+
+https://example.com/careers/data-analyst
+--FitCheckBoundary
+Content-Disposition: form-data; name="job_text"
+
+Paste text here.
+--FitCheckBoundary--
