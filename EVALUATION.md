@@ -52,9 +52,46 @@ python -m scripts.run_eval --provider google --runs 3 --pause 2 \
   --price-in 0.10 --price-out 0.40
 ```
 
-Flags: `--sets dev,holdout`, `--limit N`, `--no-raw`, `--pause S`, `--out DIR`.
-Each run writes `summary.md`, `review.md` and `results.json` to `eval-results/`
-(gitignored).
+Flags: `--sets dev,holdout`, `--limit N`, `--no-raw`, `--pause S`, `--out DIR`,
+`--budget N`, `--resume`. Each run writes `summary.md`, `review.md`,
+`results.json` and `state.json` to `eval-results/` (gitignored).
+
+### Free-tier split runs
+
+A 3-run pass over the set is about 210 model calls (26 pairs x 3 runs x 2 calls,
+plus 2 pre-verification calls per pair). The free tier will not do that in one
+sitting: past roughly 200 calls it slows to ~30 s per call, which is the client
+timeout, so late pairs fail rather than merely dragging.
+
+`state.json` keeps every run, so the same comparison can be built a session at
+a time:
+
+```bash
+# first session, then one per day (or as quota allows)
+python -m scripts.run_eval --provider google --runs 3 \
+  --out eval-results/lite-3x --budget 120 --pause 2
+
+# every later session: same command, plus --resume
+python -m scripts.run_eval --provider google --runs 3 \
+  --out eval-results/lite-3x --budget 120 --pause 2 --resume
+```
+
+With `FITCHECK_LLM_API_KEY` in `.env` (gitignored) the harness picks it up on its
+own — `app.config` reads `.env`, and a real environment variable still wins.
+
+`--budget` counts model calls and stops cleanly between pairs. `--resume` skips
+runs already recorded and refuses to mix providers, models or run counts, so a
+stale directory cannot silently contaminate the numbers. Each session rewrites
+the reports from everything collected so far.
+
+What a split run **can** settle: consistency for the model being run, its raw
+pre-verification fabrication count, and a full-set F1 to compare with the
+single-run figures above. What it **cannot**: a second-model comparison, or a
+latency figure worth quoting — every session runs while throttled, and
+`gemini-flash-lite-latest` is a rolling alias, so runs collected on different
+days may not be the same model build. Session timestamps are recorded in
+`summary.md`; treat cross-day agreement as a lower bound on what a single
+unthrottled session would show.
 
 ## Metrics
 
@@ -111,7 +148,8 @@ What this establishes:
   user; we do **not** yet know how often the model fabricates before the
   verifier removes it. This is the most important open number.
 - **Run-to-run consistency.** All real runs used one run per pair, so the report
-  says "not measured". Needs `--runs 3` on a cooperative quota.
+  says "not measured". Collectable now without billing by splitting sessions
+  with `--budget` / `--resume` (see above); not yet collected.
 - **A complete second model comparison.** Blocked by quota, not by code.
 - **Manual review.** `review.md` columns for rewrite quality and gap correctness
   are still blank.

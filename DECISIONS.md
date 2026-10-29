@@ -48,7 +48,13 @@ Recommendation: server-rendered templates for the MVP, with the API kept separat
 
 ## 012. Default LLM model: gemini-flash-lite-latest (provisional)
 
-Reason: the only model with a complete 26-pair evaluation run (match F1 0.97, gap F1 0.98, p95 19.6 s, zero delivered fabrications). gemini-3.5-flash looked better on the 4 pairs it completed but ran at 29 s mean latency and could not be measured fully on a free tier. Revisit when billing or quota allows a full comparison; recorded in EVALUATION.md.
+Reason: the only model with a complete 26-pair evaluation run (match F1 0.97, gap F1 0.98, p95 19.6 s, zero delivered fabrications). gemini-3.5-flash looked better on the 4 pairs it completed but ran at 29 s mean latency and could not be measured fully on a free tier.
+
+**Status: provisional, not a provider decision.** DECISIONS 005 asks for a comparison on data, and one full run plus one partial run is not a comparison of vendors. The open work is collected in EVALUATION.md.
+
+Next, without paying: split 3-run sessions for the lite model using `--budget` / `--resume` (EVALUATION.md, "Free-tier split runs"). That settles consistency and the raw fabrication count for the current default, and nothing about a second model.
+
+What would change this decision: the same 3-run comparison unthrottled and complete for both models (needs billing), or a second model's split-run result that beats the lite model on holdout F1 at acceptable latency.
 
 ## 013. Abuse limits are enforced before the work starts
 

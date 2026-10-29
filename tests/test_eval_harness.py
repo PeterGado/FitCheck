@@ -4,6 +4,7 @@ The harness itself is not part of the request path, but its scoring must be
 correct or every phase after it is measured against nonsense.
 """
 
+import asyncio
 import json
 
 import pytest
@@ -23,7 +24,18 @@ from scripts.eval_scoring import (
     score_requirements,
 )
 from scripts.lexical_client import LexicalClient
-from scripts.run_eval import EVAL_DIR, count_fabrications, cv_bytes, load_dataset
+from scripts.run_eval import (
+    EVAL_DIR,
+    Pair,
+    RunRecord,
+    count_fabrications,
+    cv_bytes,
+    load_dataset,
+    load_state,
+    pair_result,
+    parse_args,
+    run,
+)
 
 PAIRS_FILE = EVAL_DIR / "pairs.json"
 
@@ -210,3 +222,74 @@ async def test_lexical_client_produces_valid_analysis_with_real_quotes():
     assert posting.requirements
     assert analysis.matched, "baseline should match the obvious CV"
     assert count_fabrications(analysis, cv_text) == 0
+
+
+# ─── Resumable sessions (free-tier split runs) ──────────────────────────────
+
+def _pair(pair_id: str = "p1") -> Pair:
+    return Pair(
+        id=pair_id,
+        set="dev",
+        cv_path=EVAL_DIR / "cvs" / "cv01_backend.txt",
+        job_path=EVAL_DIR / "postings" / "job01_backend_python.txt",
+        expected_matched=[],
+    )
+
+
+def _record(matched: list[str]) -> dict:
+    return RunRecord(
+        matched=matched,
+        gaps=[],
+        latency_ms=10.0,
+        delivered_fabrications=0,
+        match=Counts(tp=1, fp=0, fn=0),
+        gap=Counts(tp=1, fp=0, fn=0),
+    ).as_dict()
+
+
+def test_pair_result_pools_runs_for_consistency():
+    agreeing = pair_result(
+        _pair(), {"runs": [_record(["SQL"]), _record(["SQL"])]}, ["SQL"]
+    )
+    assert agreeing.run_count == 2
+    assert agreeing.consistent is True
+
+    disagreeing = pair_result(
+        _pair(), {"runs": [_record(["SQL"]), _record(["SQL", "Excel"])]}, ["SQL", "Excel"]
+    )
+    assert disagreeing.run_count == 2
+    assert disagreeing.consistent is False
+
+
+def test_budget_stops_a_session_and_resume_finishes_it(tmp_path, capsys):
+    base = [
+        "--provider", "lexical", "--runs", "3", "--limit", "2", "--out", str(tmp_path)
+    ]
+
+    # Three calls is enough for one run (two calls) and nothing else.
+    assert asyncio.run(run(parse_args([*base, "--budget", "3"]))) == 0
+    first = load_state(tmp_path / "state.json")
+    assert first["sessions"][0]["stopped"] == "budget"
+    assert [len(entry["runs"]) for entry in first["pairs"].values()] == [1]
+
+    assert asyncio.run(run(parse_args([*base, "--budget", "100", "--resume"]))) == 0
+    merged = load_state(tmp_path / "state.json")
+
+    assert len(merged["sessions"]) == 2
+    assert all(len(entry["runs"]) == 3 for entry in merged["pairs"].values())
+    assert merged["rejections"], "rejection cases run once the pairs are done"
+    # The first session's run was reused, not repeated: 2 pairs x 3 runs x 2
+    # calls, minus the 2 calls already spent, plus 2 raw-check calls per pair.
+    assert merged["sessions"][1]["calls"] == (2 * 3 * 2 - 2) + (2 * 2)
+    capsys.readouterr()
+
+
+def test_resume_refuses_a_different_run_target(tmp_path, capsys):
+    base = [
+        "--provider", "lexical", "--runs", "2", "--limit", "1", "--out", str(tmp_path)
+    ]
+    assert asyncio.run(run(parse_args(base))) == 0
+
+    with pytest.raises(SystemExit):
+        asyncio.run(run(parse_args([*base, "--runs", "3", "--resume"])))
+    capsys.readouterr()

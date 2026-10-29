@@ -3,7 +3,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="FITCHECK_")
+    # Reads .env if present (gitignored), so scripts and uvicorn agree on where
+    # the key comes from; real environment variables still win.
+    model_config = SettingsConfigDict(env_prefix="FITCHECK_", env_file=".env")
 
     # LLM configuration
     LLM_PROVIDER: str = Field(default="google", description="LLM provider name")
