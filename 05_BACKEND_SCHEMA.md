@@ -14,6 +14,8 @@ The service is stateless: **no database, no tables**. This document defines the 
 
 Exactly one of `job_url` / `job_text` .
 
+A whole request larger than `MAX_CV_BYTES + 4 × MAX_JOB_TEXT_CHARS` (plus multipart overhead) is refused with 413 before the body is parsed, so an oversized upload costs the client its bandwidth and nothing else.
+
 ## 2. Internal models
 
 ```python
@@ -116,7 +118,7 @@ class ErrorResponse(BaseModel):
 | Fetch failed or too little text | 422 | `page_unreadable` |
 | Listing or non-job page | 422 | `not_single_posting` |
 | CV extraction too poor | 422 | `cv_unreadable` |
-| File over limit | 413 | `file_too_large` |
+| CV or whole request over limit | 413 | `file_too_large` |
 | Rate limit | 429 | `rate_limited` |
 | LLM failed or invalid output after retry | 502 | `analysis_failed` |
 | Anything else | 500 | `internal_error` |

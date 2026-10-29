@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     # Rate limiting
     RATE_LIMIT: str = Field(default="5/minute", description="Rate limit per client")
 
+    # LLM concurrency
+    MAX_CONCURRENT_LLM_CALLS: int = Field(
+        default=4,
+        ge=1,
+        description="Provider calls allowed in flight at once; caps spend and memory",
+    )
+
     # CORS
     ALLOWED_ORIGINS: str = Field(
         default="", description="Comma-separated allowed origins for CORS"
@@ -28,6 +35,16 @@ class Settings(BaseSettings):
 
     # Logging
     LOG_LEVEL: str = Field(default="INFO", description="Log level")
+
+    @property
+    def max_request_bytes(self) -> int:
+        """Upper bound for one whole upload, enforced before parsing.
+
+        The CV cap plus the (up to 4 bytes per character) job text plus room for
+        multipart headers and boundaries. Derived rather than configured so it
+        cannot drift below MAX_CV_BYTES.
+        """
+        return self.MAX_CV_BYTES + self.MAX_JOB_TEXT_CHARS * 4 + 64_000
 
 
 # Singleton instance

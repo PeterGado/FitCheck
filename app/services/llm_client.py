@@ -113,13 +113,17 @@ class GoogleGenAIClient:
         timeout: float = DEFAULT_TIMEOUT,
         max_retries: int = DEFAULT_RETRIES,
         backoff: float = DEFAULT_BACKOFF,
+        max_concurrency: int | None = None,
     ):
         self.model = model or settings.LLM_MODEL
         self.api_key = api_key or settings.LLM_API_KEY
         self.timeout = timeout
         self.max_retries = max_retries
         self.backoff = backoff
+        self.max_concurrency = max_concurrency or settings.MAX_CONCURRENT_LLM_CALLS
         self._client: genai.Client | None = None
+        self._slots: asyncio.Semaphore | None = None
+        self._slots_loop: asyncio.AbstractEventLoop | None = None
 
     @property
     def client(self) -> genai.Client:
@@ -140,9 +144,13 @@ class GoogleGenAIClient:
 
         for attempt in range(1 + self.max_retries):
             try:
-                text = await asyncio.wait_for(
-                    self._call(system, user, schema), timeout=self.timeout
-                )
+                # Queue for a slot outside the timeout, so a wait for capacity is
+                # not reported as a slow provider. The slot is released between
+                # attempts: a retry must not keep other requests queued.
+                async with self._semaphore():
+                    text = await asyncio.wait_for(
+                        self._call(system, user, schema), timeout=self.timeout
+                    )
                 result = schema.model_validate(json.loads(_extract_json(text)))
                 logger.info(
                     "LLM generate ok attempt=%s model=%s", attempt + 1, self.model
@@ -195,6 +203,18 @@ class GoogleGenAIClient:
     def _delay(self, attempt: int) -> float:
         """Exponential backoff for the next attempt."""
         return min(self.backoff * (2**attempt), MAX_BACKOFF)
+
+    def _semaphore(self) -> asyncio.Semaphore:
+        """Concurrency slots for the running event loop.
+
+        Created on first use and rebuilt if the loop changes, so constructing a
+        client at import time (or reusing one across test loops) is safe.
+        """
+        loop = asyncio.get_running_loop()
+        if self._slots is None or self._slots_loop is not loop:
+            self._slots = asyncio.Semaphore(self.max_concurrency)
+            self._slots_loop = loop
+        return self._slots
 
     async def _call(self, system: str, user: str, schema: type[ModelT]) -> str:
         """One provider call; returns raw response text."""

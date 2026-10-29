@@ -2,7 +2,7 @@
 
 Upload your CV, paste a link to a job posting, and get a structured analysis of how well your CV fits the role: what matches, what is missing, and which existing bullets could be reworded. FitCheck never invents experience.
 
-**Status:** pre-MVP. The pipeline (`POST /analyze`), the quote verifier and the evaluation harness work; API hardening and the UI are still to come. Working title; name not yet checked for domain, handle or trademark availability.
+**Status:** pre-MVP. The pipeline (`POST /analyze`), the quote verifier and the evaluation harness work, and the endpoint is rate-limited, size-capped and free of request content in its logs; the UI is still to come. Working title; name not yet checked for domain, handle or trademark availability.
 
 ## How it works
 

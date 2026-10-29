@@ -7,14 +7,17 @@ All failures return the same `ErrorResponse` shape: code, message, hint and
 from __future__ import annotations
 
 import logging
-import re
 import time
-import uuid
+import traceback
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
+from app.api.errors import error_response, request_id_for
 from app.config import settings
 from app.schemas.analysis import Analysis
 from app.services.analyzer import AnalysisError, run_analysis
@@ -23,52 +26,22 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# Error code -> HTTP status, per 05_BACKEND_SCHEMA.md section 4.
-STATUS_BY_CODE: dict[str, int] = {
-    "invalid_input": 422,
-    "unsafe_url": 400,
-    "page_unreadable": 422,
-    "not_single_posting": 422,
-    "cv_unreadable": 422,
-    "file_too_large": 413,
-    "rate_limited": 429,
-    "analysis_failed": 502,
-    "internal_error": 500,
-}
 
-_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+def _call_path(exc: BaseException) -> str:
+    """`file:line:function` for each frame, without source text.
 
+    `traceback.format_tb` includes the offending source line, which in this
+    codebase can embed a literal or a message; frames alone locate the failure.
+    """
+    frames = traceback.extract_tb(exc.__traceback__)
+    return " <- ".join(
+        f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}" for frame in frames
+    ) or "unknown"
 
-def request_id_for(request: Request) -> str:
-    """Return this request's ID, creating one if middleware hasn't."""
-    existing = getattr(request.state, "request_id", None)
-    if existing:
-        return existing
-    incoming = request.headers.get("x-request-id", "")
-    request_id = incoming if _REQUEST_ID_RE.match(incoming) else uuid.uuid4().hex
-    request.state.request_id = request_id
-    return request_id
-
-
-def error_response(
-    request: Request,
-    code: str,
-    message: str,
-    hint: str | None = None,
-) -> JSONResponse:
-    """Build the documented error payload for `code`."""
-    status = STATUS_BY_CODE.get(code)
-    if status is None:  # Never surface an undocumented code.
-        code, status = "internal_error", 500
-    return JSONResponse(
-        status_code=status,
-        content={
-            "code": code,
-            "message": message,
-            "hint": hint,
-            "request_id": request_id_for(request),
-        },
-    )
+# Per-client rate limiting. `key_func` is the socket peer; behind a proxy run
+# uvicorn with --proxy-headers so the peer reflects X-Forwarded-For, otherwise
+# every user shares the proxy's bucket (DECISIONS.md 013).
+limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
 
 
 @router.post(
@@ -83,6 +56,7 @@ def error_response(
         502: {"description": "LLM failed or returned invalid output"},
     },
 )
+@limiter.limit(settings.RATE_LIMIT)
 async def analyze(
     request: Request,
     cv: Annotated[UploadFile, File(description="CV as DOCX or text-based PDF")],
@@ -112,8 +86,9 @@ async def analyze(
             hint="Paste only the relevant part of the posting.",
         )
 
-    # Read one byte past the limit so oversized uploads are detected without
-    # buffering them in full.
+    # Second layer: the body-limit middleware has already refused anything over
+    # the whole-request cap (413), so this only catches a CV that is under that
+    # cap but over its own limit.
     cv_bytes = await cv.read(settings.MAX_CV_BYTES + 1)
     if len(cv_bytes) > settings.MAX_CV_BYTES:
         return error_response(
@@ -133,9 +108,16 @@ async def analyze(
     except AnalysisError as exc:
         logger.info("analyze rejected code=%s request_id=%s", exc.code, request_id)
         return error_response(request, exc.code, exc.message, exc.hint)
-    except Exception:
-        # Never echo the exception text or request content to the client.
-        logger.exception("analyze failed request_id=%s", request_id)
+    except Exception as exc:
+        # Never echo the exception text or request content to the client, and do
+        # not log it either: a library error can quote the CV or posting. Frames
+        # are enough to find the failure; the source line and message are not.
+        logger.error(
+            "analyze failed request_id=%s error_type=%s where=%s",
+            request_id,
+            type(exc).__name__,
+            _call_path(exc),
+        )
         return error_response(
             request,
             "internal_error",
